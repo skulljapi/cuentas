@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Cuentas</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.20/css/ionic.bundle.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.20/css/palettes/dark.system.css">
+<script>window.Ionic = { config: { mode: 'ios' } };</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.20/dist/ionic/ionic.esm.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
+<style>
+/* Libreta de banco: tarjeta grafito, verde ingreso, rojo gasto, azul iOS para acciones. */
+:root{
+  --ion-color-primary:#007aff;--ion-color-primary-rgb:0,122,255;--ion-color-primary-contrast:#fff;--ion-color-primary-shade:#006be0;--ion-color-primary-tint:#1a87ff;
+  --ingreso:#1fa84f;--gasto:#e5352b;--ingreso-bg:rgba(52,199,89,.14);--gasto-bg:rgba(255,59,48,.12);
+  --tarjeta:#fff;--texto2:#6e6e73;--linea:rgba(60,60,67,.12);--ion-background-color:#f2f2f7;
+}
+@media (prefers-color-scheme: dark){:root{--tarjeta:#1c1c1e;--texto2:#98989f;--linea:rgba(84,84,88,.45);--ion-background-color:#000;--ingreso:#30d158;--gasto:#ff453a}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+body{-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tarj{background:var(--tarjeta);border-radius:16px;margin:0 16px 14px;padding:16px}
+.tarj h2{font-size:17px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sub{color:var(--texto2);font-size:13px}
+.seccion{display:flex;justify-content:space-between;align-items:baseline;margin:20px 20px 8px;font-size:20px;font-weight:700}
+.seccion a{font-size:15px;font-weight:400;color:var(--ion-color-primary);text-decoration:none}
+.fig{width:100%;height:230px}
+.vacio{color:var(--texto2);text-align:center;padding:26px 16px;font-size:15px;line-height:1.45}
+.ing{color:var(--ingreso)}.gas{color:var(--gasto)}
+ion-list.inset{margin:0 16px 14px;border-radius:16px}
+/* fila de movimiento */
+.mov .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.mov.ingreso .ico{background:var(--ingreso-bg);color:var(--ingreso)}.mov.gasto .ico{background:var(--gasto-bg);color:var(--gasto)}
+.mov ion-label h3{font-size:16px;font-weight:600;margin:0 0 2px}
+.mov ion-label p{font-size:13px;color:var(--texto2);display:flex;gap:6px;align-items:center}
+.mov .imp{font-size:17px;font-weight:600}
+.mov.ingreso .imp{color:var(--ingreso)}.mov.gasto .imp{color:var(--gasto)}
+.etq{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--linea);color:var(--texto2)}
+.dia-cab{font-size:13px;color:var(--texto2);margin:16px 32px 6px;display:flex;justify-content:space-between}
+ion-segment{margin:4px 16px 12px;width:auto}
+</style>
+</head>
+<body>
+<ion-app>
+<ion-tabs id="tabs">
+
+  <!-- INICIO -->
+  <ion-tab tab="inicio">
+    <div class="ion-page">
+      <ion-header translucent><ion-toolbar><ion-title id="tIni">Cuentas</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large" id="tIniG">Cuentas</ion-title></ion-toolbar></ion-header>
+        <style>
+          .banco{margin:4px 16px 16px;border-radius:22px;padding:20px;color:#fff;position:relative;overflow:hidden;
+            background:linear-gradient(135deg,#2c2c2e 0%,#1c1c1e 55%,#3a3a3c 100%);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+          .banco::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+          .banco .mes{font-size:14px;opacity:.75;text-transform:capitalize}
+          .banco .saldo{font-size:44px;font-weight:700;letter-spacing:-1.2px;margin:4px 0 2px;line-height:1.05}
+          .banco .lbl{font-size:13px;opacity:.75}
+          .banco .fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px;position:relative;z-index:1}
+          .banco .fila b{display:block;font-size:19px;font-weight:600}
+          .banco .fila span{font-size:12px;opacity:.75;display:flex;align-items:center;gap:4px}
+          .barra{height:8px;border-radius:8px;background:rgba(255,255,255,.16);margin-top:16px;overflow:hidden;display:flex;position:relative;z-index:1}
+          .barra i{display:block;height:100%;background:#ff6b61;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+          .acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px}
+          .accion{border:0;border-radius:18px;padding:18px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;font:inherit;text-align:left;cursor:pointer;color:var(--ion-text-color);background:var(--tarjeta);transition:transform .12s}
+          .accion:active{transform:scale(.97)}
+          .accion .c{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;color:#fff}
+          .accion.gasto .c{background:linear-gradient(135deg,#ff6b61,#e5352b)}.accion.ingreso .c{background:linear-gradient(135deg,#4cd964,#1fa84f)}
+          .accion b{font-size:17px}.accion small{color:var(--texto2);font-size:13px;margin-top:-10px}
+        </style>
+        <div class="banco">
+          <div class="mes" id="bMes">—</div>
+          <div class="saldo num" id="bSaldo">—</div>
+          <div class="lbl" id="bLbl">ahorrado este mes</div>
+          <div class="fila">
+            <div><span><ion-icon name="arrow-down-circle"></ion-icon>Ingresos</span><b class="num" id="bIng">—</b></div>
+            <div><span><ion-icon name="arrow-up-circle"></ion-icon>Gastos</span><b class="num" id="bGas">—</b></div>
+          </div>
+          <div class="barra" title="Parte de los ingresos que se ha ido en gastos"><i id="bBarra" style="width:0"></i></div>
+        </div>
+        <div class="acciones">
+          <button class="accion gasto" id="btnGasto"><span class="c"><ion-icon name="remove"></ion-icon></span><b>Nuevo gasto</b><small>Algo que has pagado</small></button>
+          <button class="accion ingreso" id="btnIngreso"><span class="c"><ion-icon name="add"></ion-icon></span><b>Nuevo ingreso</b><small>Dinero que entra</small></button>
+        </div>
+        <div class="seccion"><span>Últimos movimientos</span><a href="#" id="verTodos">Ver todos</a></div>
+        <ion-list class="inset" id="ultimos"></ion-list>
+        <div id="avisoCopia" class="tarj" hidden></div>
+        <div style="height:24px"></div>
+      </ion-content>
+    </div>
+  </ion-tab>
+
+  <!-- ESTE MES -->
+  <ion-tab tab="mes">
+    <div class="ion-page">
+      <ion-header translucent><ion-toolbar><ion-title id="tMes">Este mes</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large" id="tMesG">Este mes</ion-title></ion-toolbar></ion-header>
+        <ion-segment id="segMes" value="todos">
+          <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
+          <ion-segment-button value="gasto"><ion-label>Gastos</ion-label></ion-segment-button>
+          <ion-segment-button value="ingreso"><ion-label>Ingresos</ion-label></ion-segment-button>
+        </ion-segment>
+        <div class="tarj" id="tarjDonut"><h2><span id="donutTit">En qué se va el dinero</span></h2><div class="fig" id="figDonut"></div></div>
+        <div id="listaMes"></div>
+        <div style="height:24px"></div>
+      </ion-content>
+    </div>
+  </ion-tab>
+
+  <!-- HISTORIAL -->
+  <ion-tab tab="historial">
+    <div class="ion-page">
+      <ion-header translucent><ion-toolbar><ion-title>Historial</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Historial</ion-title></ion-toolbar>
+          <ion-toolbar><ion-searchbar id="buscar" placeholder="Buscar mes o movimiento"></ion-searchbar></ion-toolbar></ion-header>
+        <div class="tarj"><h2>Últimos 12 meses<ion-button size="small" fill="clear" id="btnElegirMes"><ion-icon slot="start" name="calendar-outline"></ion-icon>Ir a un mes</ion-button></h2>
+          <div class="fig" id="figMeses"></div>
+          <div class="sub">Toca una barra para ver ese mes en detalle.</div></div>
+        <div class="tarj" id="resumenAnual"></div>
+        <ion-list class="inset" id="listaMeses"></ion-list>
+        <div style="height:24px"></div>
+      </ion-content>
+    </div>
+  </ion-tab>
+
+  <!-- RECURRENTES Y AJUSTES -->
+  <ion-tab tab="recurrentes">
+    <div class="ion-page">
+      <ion-header translucent><ion-toolbar><ion-title>Recurrentes</ion-title></ion-toolbar></ion-header>
+      <ion-content fullscreen>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large">Recurrentes</ion-title></ion-toolbar></ion-header>
+        <div class="tarj"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div><div class="sub">Ingresos fijos al mes</div><b class="num ing" style="font-size:22px" id="rIng">—</b></div>
+          <div><div class="sub">Gastos fijos al mes</div><b class="num gas" style="font-size:22px" id="rGas">—</b></div></div>
+          <p class="sub" style="margin:10px 0 0">Se añaden solos cada mes en su día. Toca uno para cambiarlo o desliza para pausarlo o borrarlo.</p></div>
+        <ion-list class="inset" id="listaRec"></ion-list>
+        <div class="seccion"><span>Copia de seguridad</span></div>
+        <ion-list class="inset">
+          <ion-item button detail="false" id="btnExportar"><ion-icon slot="start" name="share-outline" color="primary"></ion-icon><ion-label>Guardar copia<p id="ultimaCopia">Nunca</p></ion-label></ion-item>
+          <ion-item button detail="false" id="btnImportar"><ion-icon slot="start" name="download-outline" color="primary"></ion-icon><ion-label>Restaurar una copia</ion-label></ion-item>
+        </ion-list>
+        <p class="sub" style="margin:-4px 32px 0;line-height:1.45">Tus datos se guardan solo en este iPhone. Guarda una copia de vez en cuando en Archivos o iCloud Drive para no perderlos si cambias de móvil.</p>
+        <input type="file" id="ficheroCopia" accept=".json,application/json" hidden>
+        <div class="seccion"><span>Más</span></div>
+        <ion-list class="inset">
+          <ion-item button detail="false" id="btnDemo"><ion-icon slot="start" name="sparkles-outline" color="primary"></ion-icon><ion-label id="lblDemo">Probar con datos de ejemplo</ion-label></ion-item>
+          <ion-item button detail="false" id="btnBorrarTodo"><ion-icon slot="start" name="trash-outline" color="danger"></ion-icon><ion-label color="danger">Borrar todos mis datos</ion-label></ion-item>
+        </ion-list>
+        <p class="sub" style="text-align:center" id="version"></p>
+        <div style="height:24px"></div>
+      </ion-content>
+    </div>
+  </ion-tab>
+
+  <ion-tab-bar slot="bottom" translucent>
+    <ion-tab-button tab="inicio"><ion-icon name="wallet"></ion-icon><ion-label>Inicio</ion-label></ion-tab-button>
+    <ion-tab-button tab="mes"><ion-icon name="list"></ion-icon><ion-label>Este mes</ion-label></ion-tab-button>
+    <ion-tab-button tab="historial"><ion-icon name="calendar"></ion-icon><ion-label>Historial</ion-label></ion-tab-button>
+    <ion-tab-button tab="recurrentes"><ion-icon name="repeat"></ion-icon><ion-label>Recurrentes</ion-label></ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
+
+<!-- Alta / edición de movimiento -->
+<ion-modal id="hojaMov">
+  <ion-header><ion-toolbar>
+    <ion-buttons slot="start"><ion-button id="movCancelar">Cancelar</ion-button></ion-buttons>
+    <ion-title id="movTitulo">Nuevo gasto</ion-title>
+    <ion-buttons slot="end"><ion-button id="movGuardar" strong="true">Guardar</ion-button></ion-buttons>
+  </ion-toolbar></ion-header>
+  <ion-content>
+    <style>
+      .cantidad{text-align:center;padding:26px 16px 10px}
+      .cantidad .signo{font-size:15px;font-weight:600;border-radius:999px;padding:4px 12px;display:inline-block}
+      #hojaMov.gasto .signo{background:var(--gasto-bg);color:var(--gasto)}#hojaMov.ingreso .signo{background:var(--ingreso-bg);color:var(--ingreso)}
+      .cantidad .caja{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:10px}
+      .cantidad input{font:inherit;font-size:56px;font-weight:700;letter-spacing:-1.5px;border:0;background:transparent;color:var(--ion-text-color);width:6.2ch;text-align:right;outline:none;padding:0}
+      #hojaMov.gasto .cantidad input,#hojaMov.gasto .cantidad .eur{color:var(--gasto)}#hojaMov.ingreso .cantidad input,#hojaMov.ingreso .cantidad .eur{color:var(--ingreso)}
+      .cantidad .eur{font-size:40px;font-weight:700}
+      .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:0 16px}
+      .cat{border:0;background:var(--tarjeta);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:12px;color:var(--ion-text-color);cursor:pointer;min-height:64px}
+      .cat ion-icon{font-size:22px;color:var(--texto2)}
+      .cat[aria-pressed=true]{outline:2px solid var(--ion-color-primary)}.cat[aria-pressed=true] ion-icon{color:var(--ion-color-primary)}
+      .sugs{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}
+      .sugs ion-chip{flex:none;margin:0}
+      .errorMov{color:var(--gasto);text-align:center;min-height:20px;font-size:14px;margin:4px 16px}
+    </style>
+    <div class="cantidad">
+      <span class="signo" id="movSigno">Gasto</span>
+      <div class="caja"><input id="movCant" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Cantidad"><span class="eur">€</span></div>
+    </div>
+    <div class="errorMov" id="movError"></div>
+    <ion-list class="inset">
+      <ion-item><ion-input id="movNombre" label="Concepto" label-placement="stacked" placeholder="Ej. Mercadona" autocapitalize="sentences" clear-input="true"></ion-input></ion-item>
+    </ion-list>
+    <div class="sugs" id="movSugs"></div>
+    <div class="dia-cab" style="margin-top:14px"><span>CATEGORÍA</span></div>
+    <div class="cats" id="movCats"></div>
+    <ion-list class="inset" style="margin-top:16px">
+      <ion-item><ion-input id="movFecha" type="date" label="Fecha" label-placement="stacked"></ion-input></ion-item>
+      <ion-item><ion-toggle id="movRec" justify="space-between">Se repite todos los meses</ion-toggle></ion-item>
+    </ion-list>
+    <p class="sub" id="movRecTxt" style="margin:-6px 32px 0" hidden></p>
+    <ion-list class="inset" style="margin-top:22px" id="movBorrarWrap" hidden>
+      <ion-item button detail="false" id="movBorrar"><ion-label color="danger" style="text-align:center">Borrar movimiento</ion-label></ion-item>
+    </ion-list>
+    <div style="height:30px"></div>
+  </ion-content>
+</ion-modal>
+
+<!-- Detalle de un mes -->
+<ion-modal id="hojaMesDet">
+  <ion-header><ion-toolbar>
+    <ion-buttons slot="start"><ion-button id="detAnt" aria-label="Mes anterior"><ion-icon slot="icon-only" name="chevron-back"></ion-icon></ion-button></ion-buttons>
+    <ion-title id="detTitulo">Mes</ion-title>
+    <ion-buttons slot="end"><ion-button id="detCerrar" strong="true">Cerrar</ion-button></ion-buttons>
+  </ion-toolbar></ion-header>
+  <ion-content>
+    <div style="display:flex;justify-content:flex-end;margin:6px 10px 0"><ion-button size="small" fill="clear" id="detSig">Mes siguiente<ion-icon slot="end" name="chevron-forward"></ion-icon></ion-button></div>
+    <div class="tarj" id="detResumen"></div>
+    <div class="tarj" id="detDonutTarj"><h2>Gastos por categoría</h2><div class="fig" id="figDetDonut"></div></div>
+    <div id="detLista"></div>
+    <div style="height:30px"></div>
+  </ion-content>
+</ion-modal>
+
+<!-- Elegir mes -->
+<ion-modal id="hojaElegir" initial-breakpoint="0.55">
+  <ion-content class="ion-padding">
+    <h3 style="margin:8px 4px 4px">Ir a un mes</h3>
+    <ion-datetime id="elegirMes" presentation="month-year" locale="es-ES" first-day-of-week="1"></ion-datetime>
+    <ion-button expand="block" id="elegirOk">Ver mes</ion-button>
+  </ion-content>
+</ion-modal>
+
+<!-- Cierre de mes -->
+<ion-modal id="hojaCierre" initial-breakpoint="0.6">
+  <ion-content class="ion-padding">
+    <style>
+      .cierre{text-align:center;padding:12px 8px}
+      .cierre .ic{width:84px;height:84px;border-radius:26px;margin:0 auto;display:grid;place-items:center;font-size:44px;background:var(--ingreso-bg)}.cierre .ic.gas{background:var(--gasto-bg)}
+      .cierre h2{font-size:24px;margin:6px 0 4px}
+      .cierre .cifra{font-size:46px;font-weight:700;letter-spacing:-1px;margin:6px 0}
+      .cierre .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+      .cierre .dos b{display:block;font-size:20px}
+    </style>
+    <div class="cierre" id="cierreCont"></div>
+    <ion-button expand="block" id="cierreOk">Empezar el mes</ion-button>
+    <ion-button expand="block" fill="clear" id="cierreVer">Ver el detalle</ion-button>
+  </ion-content>
+</ion-modal>
+
+</ion-app>
+<script src="app.js" defer></script>
+</body>
+</html>
