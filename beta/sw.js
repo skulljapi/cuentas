@@ -1,7 +1,7 @@
 // Service worker de Cuentas v2. Lo genera la compilación (vite.config.ts) con
 // la lista exacta de archivos, así que cada versión tiene su propia caché y la
 // anterior (también la de la v1) se borra al activarse.
-const CACHE = 'cuentas-6afdffe721';
+const CACHE = 'cuentas-0a4e9c6207';
 const APP = [
   "./",
   "manifest.webmanifest",
@@ -9,7 +9,7 @@ const APP = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "assets/diagnostico-Bjdtznp6.js",
-  "assets/index-CikXMkRP.js",
+  "assets/index-DzyblhRI.js",
   "assets/modulepreload-polyfill-B5Qt9EMX.js",
   "assets/sqlite3-1OfyVWLO.wasm",
   "assets/diagWorker-Da6Fn8Do.js",
