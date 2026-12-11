@@ -51,6 +51,8 @@ ion-list.inset{margin:0 16px 14px;border-radius:16px}
 .dia-cab{font-size:13px;color:var(--texto2);margin:16px 32px 6px;display:flex;justify-content:space-between}
 ion-segment{margin:4px 16px 12px;width:auto}
 </style>
+  <script type="module" crossorigin src="./assets/index-DzyblhRI.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
 </head>
 <body>
 <ion-app>
@@ -59,9 +61,9 @@ ion-segment{margin:4px 16px 12px;width:auto}
   <!-- INICIO -->
   <ion-tab tab="inicio">
     <div class="ion-page">
-      <ion-header translucent><ion-toolbar><ion-title id="tIni">Cuentas</ion-title></ion-toolbar></ion-header>
+      <ion-header translucent><ion-toolbar><ion-title id="tIni"></ion-title></ion-toolbar></ion-header>
       <ion-content fullscreen>
-        <ion-header collapse="condense"><ion-toolbar><ion-title size="large" id="tIniG">Cuentas</ion-title></ion-toolbar></ion-header>
+        <ion-header collapse="condense"><ion-toolbar><ion-title size="large" id="tIniG"></ion-title></ion-toolbar></ion-header>
         <style>
           .banco{margin:4px 16px 16px;border-radius:22px;padding:20px;color:#fff;position:relative;overflow:hidden;
             background:linear-gradient(135deg,#2c2c2e 0%,#1c1c1e 55%,#3a3a3c 100%);box-shadow:0 14px 34px rgba(0,0,0,.22)}
@@ -74,6 +76,7 @@ ion-segment{margin:4px 16px 12px;width:auto}
           .banco .fila span{font-size:12px;opacity:.75;display:flex;align-items:center;gap:4px}
           .barra{height:8px;border-radius:8px;background:rgba(255,255,255,.16);margin-top:16px;overflow:hidden;display:flex;position:relative;z-index:1}
           .barra i{display:block;height:100%;background:#ff6b61;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+          .banco .prev{font-size:12px;opacity:.75;margin-top:10px;position:relative;z-index:1;font-variant-numeric:tabular-nums;line-height:1.4}
           .acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 16px}
           .accion{border:0;border-radius:18px;padding:18px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;font:inherit;text-align:left;cursor:pointer;color:var(--ion-text-color);background:var(--tarjeta);transition:transform .12s}
           .accion:active{transform:scale(.97)}
@@ -84,16 +87,17 @@ ion-segment{margin:4px 16px 12px;width:auto}
         <div class="banco">
           <div class="mes" id="bMes">—</div>
           <div class="saldo num" id="bSaldo">—</div>
-          <div class="lbl" id="bLbl">ahorrado este mes</div>
+          <div class="lbl" id="bLbl">ahorrado hasta hoy</div>
           <div class="fila">
-            <div><span><ion-icon name="arrow-down-circle"></ion-icon>Ingresos</span><b class="num" id="bIng">—</b></div>
-            <div><span><ion-icon name="arrow-up-circle"></ion-icon>Gastos</span><b class="num" id="bGas">—</b></div>
+            <div><span><ion-icon name="arrow-up-circle"></ion-icon>Ingresos</span><b class="num" id="bIng">—</b></div>
+            <div><span><ion-icon name="arrow-down-circle"></ion-icon>Gastos</span><b class="num" id="bGas">—</b></div>
           </div>
           <div class="barra" title="Parte de los ingresos que se ha ido en gastos"><i id="bBarra" style="width:0"></i></div>
+          <div class="prev" id="bPrev" hidden></div>
         </div>
         <div class="acciones">
-          <button class="accion gasto" id="btnGasto"><span class="c"><ion-icon name="remove"></ion-icon></span><b>Nuevo gasto</b><small>Algo que has pagado</small></button>
-          <button class="accion ingreso" id="btnIngreso"><span class="c"><ion-icon name="add"></ion-icon></span><b>Nuevo ingreso</b><small>Dinero que entra</small></button>
+          <button class="accion gasto" id="btnGasto"><span class="c"><ion-icon name="arrow-down"></ion-icon></span><b>Nuevo gasto</b><small>Algo que has pagado</small></button>
+          <button class="accion ingreso" id="btnIngreso"><span class="c"><ion-icon name="arrow-up"></ion-icon></span><b>Nuevo ingreso</b><small>Dinero que entra</small></button>
         </div>
         <div class="seccion"><span>Últimos movimientos</span><a href="#" id="verTodos">Ver todos</a></div>
         <ion-list class="inset" id="ultimos"></ion-list>
@@ -154,14 +158,15 @@ ion-segment{margin:4px 16px 12px;width:auto}
           <ion-item button detail="false" id="btnExportar"><ion-icon slot="start" name="share-outline" color="primary"></ion-icon><ion-label>Guardar copia<p id="ultimaCopia">Nunca</p></ion-label></ion-item>
           <ion-item button detail="false" id="btnImportar"><ion-icon slot="start" name="download-outline" color="primary"></ion-icon><ion-label>Restaurar una copia</ion-label></ion-item>
         </ion-list>
-        <p class="sub" style="margin:-4px 32px 0;line-height:1.45">Tus datos se guardan solo en este iPhone. Guarda una copia de vez en cuando en Archivos o iCloud Drive para no perderlos si cambias de móvil.</p>
-        <input type="file" id="ficheroCopia" accept=".json,application/json" hidden>
+        <p class="sub" style="margin:-4px 32px 0;line-height:1.45">Tus datos se guardan solo en este iPhone. Guarda una copia de vez en cuando en Archivos o iCloud Drive para no perderlos si cambias de móvil. La copia es un archivo .sqlite; también puedes restaurar las copias .json de la versión anterior.</p>
+        <input type="file" id="ficheroCopia" accept=".sqlite,.json,application/json,application/vnd.sqlite3,application/octet-stream" hidden>
         <div class="seccion"><span>Más</span></div>
         <ion-list class="inset">
           <ion-item button detail="false" id="btnDemo"><ion-icon slot="start" name="sparkles-outline" color="primary"></ion-icon><ion-label id="lblDemo">Probar con datos de ejemplo</ion-label></ion-item>
+          <ion-item button detail="false" id="btnComprobar"><ion-icon slot="start" name="shield-checkmark-outline" color="primary"></ion-icon><ion-label>Comprobar mis datos</ion-label></ion-item>
           <ion-item button detail="false" id="btnBorrarTodo"><ion-icon slot="start" name="trash-outline" color="danger"></ion-icon><ion-label color="danger">Borrar todos mis datos</ion-label></ion-item>
         </ion-list>
-        <p class="sub" style="text-align:center" id="version"></p>
+        <p class="sub" style="text-align:center;line-height:1.5" id="version"></p>
         <div style="height:24px"></div>
       </ion-content>
     </div>
@@ -215,6 +220,7 @@ ion-segment{margin:4px 16px 12px;width:auto}
       <ion-item><ion-toggle id="movRec" justify="space-between">Se repite todos los meses</ion-toggle></ion-item>
     </ion-list>
     <p class="sub" id="movRecTxt" style="margin:-6px 32px 0" hidden></p>
+    <p class="sub" id="movHist" style="margin:10px 32px 0" hidden></p>
     <ion-list class="inset" style="margin-top:22px" id="movBorrarWrap" hidden>
       <ion-item button detail="false" id="movBorrar"><ion-label color="danger" style="text-align:center">Borrar movimiento</ion-label></ion-item>
     </ion-list>
@@ -265,6 +271,5 @@ ion-segment{margin:4px 16px 12px;width:auto}
 </ion-modal>
 
 </ion-app>
-<script src="app.js" defer></script>
 </body>
 </html>
