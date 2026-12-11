@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuentas v2 · banco de pruebas</title>
+  <style>
+    body { font: 15px -apple-system, system-ui, sans-serif; margin: 16px; background: #f2f2f7; color: #1c1c1e; }
+    pre { background: #fff; border-radius: 12px; padding: 12px; white-space: pre-wrap; font-size: 12px; }
+    button { font: inherit; padding: 10px 14px; border: 0; border-radius: 10px; background: #007aff; color: #fff; margin: 4px 4px 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>Cuentas v2 · capa de datos</h1>
+  <p>Página técnica para comprobar SQLite en este navegador. No es la app.</p>
+  <button id="alta">Añadir gasto de prueba</button>
+  <button id="deshacer">Deshacer</button>
+  <button id="copia">Descargar copia .sqlite</button>
+  <pre id="salida">Abriendo la base de datos…</pre>
+  <script type="module" src="/src/navegador/prueba.ts"></script>
+</body>
+</html>

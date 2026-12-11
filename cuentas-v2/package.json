@@ -1,0 +1,27 @@
+{
+  "name": "cuentas",
+  "version": "2.0.0",
+  "description": "Gestor de gastos e ingresos para iPhone (app web). v2: SQLite en el dispositivo.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test": "node --no-warnings --test test/*.test.ts",
+    "comprobar": "npm run typecheck && npm test && npm run build"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  }
+}
